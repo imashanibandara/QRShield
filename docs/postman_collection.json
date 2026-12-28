@@ -1,0 +1,339 @@
+{
+  "info": {
+    "name": "QRShield REST API",
+    "description": "Ready-to-import Postman collection for testing QRShield endpoints. Run 'Get CSRF Token' first (or login/register — test scripts automatically update {{csrf_token}}).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "csrf_token", "value": "" },
+    { "key": "scan_id", "value": "1" },
+    { "key": "report_id", "value": "1" },
+    { "key": "threat_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Get CSRF Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.csrf_token) pm.collectionVariables.set('csrf_token', j.csrf_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/csrf-token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.csrf_token) pm.collectionVariables.set('csrf_token', j.csrf_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Test Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.csrf_token) pm.collectionVariables.set('csrf_token', j.csrf_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.csrf_token) pm.collectionVariables.set('csrf_token', j.csrf_token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scans",
+      "item": [
+        {
+          "name": "Scan QR Image (Primary)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/scans/qr"
+          }
+        },
+        {
+          "name": "Check Manual URL (High Risk Sample)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.scan && j.scan.id) pm.collectionVariables.set('scan_id', String(j.scan.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"http://192.168.1.25:8080/login/verify/account\"\n}"
+            },
+            "url": "{{baseUrl}}/api/scans/url"
+          }
+        },
+        {
+          "name": "List My Scan History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/scans?page=1&per_page=10"
+          }
+        },
+        {
+          "name": "Get Scan By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/scans/{{scan_id}}"
+          }
+        },
+        {
+          "name": "Delete Scan By ID",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{baseUrl}}/api/scans/{{scan_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Submit Threat Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.report && j.report.id) pm.collectionVariables.set('report_id', String(j.report.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content_type\": \"url\",\n  \"submitted_value\": \"https://phish-demo.example/login\",\n  \"reason\": \"Suspicious QR sticker asking for university credentials.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reports"
+          }
+        },
+        {
+          "name": "List My Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reports/mine"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "List Pending Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/reports?status=pending"
+          }
+        },
+        {
+          "name": "Review Report (Approve)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"review_note\": \"Verified phishing sticker.\",\n  \"severity\": \"High\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/reports/{{report_id}}/review"
+          }
+        },
+        {
+          "name": "List Verified Threats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/threats"
+          }
+        },
+        {
+          "name": "Create Verified Threat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.threat && j.threat.id) pm.collectionVariables.set('threat_id', String(j.threat.id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"indicator_type\": \"domain\",\n  \"indicator_value\": \"bad-demo.example\",\n  \"severity\": \"High\",\n  \"description\": \"Synthetic RFC 2606 test threat.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/threats"
+          }
+        },
+        {
+          "name": "Toggle Verified Threat Active",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/threats/{{threat_id}}"
+          }
+        },
+        {
+          "name": "Delete Verified Threat",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{baseUrl}}/api/admin/threats/{{threat_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}

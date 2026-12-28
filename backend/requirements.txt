@@ -1,0 +1,16 @@
+# QRShield - Phase 1+ Python Dependencies
+# Core stack (specified in project requirements)
+Flask==3.1.0
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+
+# Helper packages
+psycopg2-binary==2.9.10        # PostgreSQL adapter so SQLAlchemy connects to Supabase
+python-dotenv==1.0.1           # Loads SECRET_KEY and DATABASE_URL from .env
+opencv-python-headless==4.11.0.86  # OpenCV QR decoding without desktop GUI dependencies (includes numpy)
+
+# Testing (development only)
+pytest==8.3.4                  # Automated unit and API endpoint tests
+
+# Evaluation helper (Phase 7 only - not imported by the production web app)
+# qrcode[pil]==8.0             # Uncomment in Phase 7 to generate test QR images

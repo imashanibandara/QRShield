@@ -1,0 +1,36 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Local SQLite fallback (if ever used in unit tests)
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded / temporary test files
+backend/uploads/
+evaluation/results/*
+!evaluation/results/.gitkeep
+evaluation/generated_qr/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

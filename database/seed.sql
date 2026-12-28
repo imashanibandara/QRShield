@@ -1,0 +1,39 @@
+-- =============================================================================
+-- QRShield - Optional Seed Data (SAFE TEST PLACEHOLDERS ONLY)
+-- =============================================================================
+-- We intentionally do NOT store plaintext passwords or real-world phishing
+-- URLs in source control.
+--
+-- How to create your first admin account (available starting in Phase 2):
+--   1. Register a normal account through the app or POST /api/auth/register.
+--   2. Run the SQL below in Supabase SQL Editor, replacing the email:
+--
+--      UPDATE users
+--      SET role = 'admin'
+--      WHERE email = 'your-admin-email@example.com';
+--
+-- After you have created an admin user, you may optionally insert clearly
+-- labelled RFC 2606 test indicators (.example / .test domains) to verify
+-- verified_threats matching in Phase 4:
+--
+-- INSERT INTO verified_threats (
+--     indicator_type,
+--     indicator_value,
+--     normalized_indicator,
+--     severity,
+--     description,
+--     approved_by
+-- )
+-- SELECT
+--     'domain',
+--     'phish-demo.example',
+--     'phish-demo.example',
+--     'High',
+--     'Synthetic RFC 2606 test indicator for verifying local threat-intel matching.',
+--     id
+-- FROM users
+-- WHERE role = 'admin'
+-- ORDER BY id ASC
+-- LIMIT 1
+-- ON CONFLICT (normalized_indicator) DO NOTHING;
+-- =============================================================================
