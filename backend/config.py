@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 # Base directories
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_DIR.parent
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
+FRONTEND_DIR = BACKEND_DIR / "frontend"
 
 # Load variables from qrshield/.env if present (never overrides real OS env vars)
 load_dotenv(PROJECT_ROOT / ".env")
