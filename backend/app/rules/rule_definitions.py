@@ -371,6 +371,25 @@ def evaluate_url_rules(url: str, missing_scheme: bool = False) -> list[dict]:
                 )
             )
 
+    # URL-13: Shared/free hosting or site-builder platform commonly abused for disposable phishing
+    if host and not _is_ip_literal(host):
+        matched_suffix = next(
+            (s for s in cfg.FREE_HOSTING_SUFFIXES if host.endswith(f".{s}")),
+            None,
+        )
+        if matched_suffix:
+            triggered.append(
+                _make_rule(
+                    "URL-13",
+                    "Free or shared hosting platform",
+                    20,
+                    "domain",
+                    f"This link is hosted on '{matched_suffix}', a free/shared platform that hosts genuine projects "
+                    "but is also frequently abused for short-lived phishing pages. Check the subdomain carefully.",
+                    matched_suffix,
+                )
+            )
+
     return triggered
 
 

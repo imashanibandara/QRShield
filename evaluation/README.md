@@ -1,44 +1,59 @@
 # QRShield Evaluation Guide
 
-> **Academic integrity rule:** `dataset.csv` ships with **only the header row**. Populate it with **real URLs** collected from reliable sources before running `evaluate.py`. Never invent test data or evaluation metrics.
+> **Academic integrity rule:** `dataset.csv` ships with **only the header row** (`url,category,label,source,date_collected,split`). Never invent URLs, labels, or evaluation results. Always collect real data from reliable sources and **never open or visit phishing URLs in your browser**.
 
-## 1. Dataset Format (`evaluation/dataset.csv`)
+## 1. Feed Access & Usage Terms (Checked Against Official Docs)
 
-| Column | Allowed values / format |
-|---|---|
-| `url` | Exact URL string (never open phishing URLs in your browser!) |
-| `category` | e.g. `genuine_university`, `genuine_login`, `phishing`, `fraudulent_payment` |
-| `label` | `benign` or `malicious` |
-| `source` | Where you collected it (e.g. `official_website`, `openphish`, `phishtank`, `urlhaus`) |
-| `date_collected` | ISO date `YYYY-MM-DD` |
+| Source | Format | Terms & Notes |
+|---|---|---|
+| **OpenPhish Community Feed** (`https://openphish.com/feed.txt`) | Plain text URLs, updated every 12 hours | **Non-commercial / personal / academic research only.** Do not use for commercial security operations without a paid license. (`https://openphish.com/terms.html`) |
+| **PhishTank** (`https://data.phishtank.com/data/online-valid.csv`) | Hourly CSV/JSON/XML dumps | Operated by Cisco Talos. Register a **free app key** to avoid heavy unauthenticated throttling (`HTTP 509`). Send a descriptive `User-Agent` header. Provided as-is. (`https://phishtank.net/developer_info.php`) |
+| **Benign URLs** | Manual text file (`benign_urls.txt`) | Collect ~150 real URLs from official university sites and genuine login/payment pages — **include long/complex URLs with query parameters**, not only short home pages! |
+| **Fraudulent Payment URLs** | Optional | Include **only** if you have a reliable verified source (otherwise stick to verified phishing feeds and note this limitation honestly in your report). |
 
-**Recommended balance:** Collect at least 40–100 genuine URLs (university portals + legitimate login pages) and 40–100 known malicious URLs (known phishing + fraudulent payment URLs) so Precision and Recall are meaningful.
+## 2. Collect & Build `evaluation/dataset.csv`
 
-**Safety warning:** Copy URLs as **plain text only** (do not click or visit suspected phishing links on your personal device).
-
-## 2. Tuning Set vs. Final Test Set
-`evaluate.py` performs a **deterministic stratified split** (default 50% `tuning` / 50% `test`, grouped by `category` + `label`, seed `42`):
-1. Run on `--split tuning` while adjusting weights or thresholds in `backend/app/rules/thresholds.py`.
-2. **Freeze** your rules and thresholds before touching the test set.
-3. Run **once** on `--split test` to produce the unbiased metrics for your report.
-
-*(External threat-intelligence APIs and `verified_threats` are ALWAYS turned OFF during `evaluate.py`.)*
-
-## 3. Run Commands (PowerShell)
+Create `evaluation/benign_urls.txt` (one genuine URL per line), then run:
 
 ```powershell
 cd c:\Users\user\OneDrive\Desktop\qrshield\backend
 .venv\Scripts\Activate.ps1
 
-# Evaluate tuning set (while refining rules)
+# Combine your real benign URLs + OpenPhish Community Feed (non-commercial research)
+python ..\evaluation\collect_dataset.py --benign-file ..\evaluation\benign_urls.txt --fetch-openphish --malicious-limit 150
+
+# OR use a PhishTank CSV you downloaded manually:
+python ..\evaluation\collect_dataset.py --benign-file ..\evaluation\benign_urls.txt --phishtank-csv path\to\online-valid.csv --malicious-limit 150
+```
+
+`collect_dataset.py` removes duplicates, **never visits individual URLs**, and assigns a balanced 50/50 `tuning` / `test` split in the `split` column.
+
+## 3. Run Rule Engine Evaluation (Task 2)
+
+```powershell
+# 1. Tune weights/thresholds ONLY on the tuning set
 python ..\evaluation\evaluate.py --split tuning
 
-# Evaluate final held-out test set (after freezing rules)
+# 2. Freeze rules, then run ONCE on the held-out test set for your report
 python ..\evaluation\evaluate.py --split test
+```
 
-# Optional: inspect QR decoding accuracy using generated test QR images
-# First install evaluation helper once: pip install qrcode[pil]
+Saves to `evaluation/results/`:
+- `eval_<split>_<timestamp>.json` (full metrics & confusion matrix)
+- `wrong_predictions_<split>_<timestamp>.csv` (every FP and FN case)
+- `confusion_matrix_<split>_<timestamp>.png` (2×2 visual chart, rendered via OpenCV — zero extra packages)
+- `summary_<split>_<timestamp>.md` (metrics, F1-score, category breakdown & error-cause analysis)
+
+## 4. Run QR Decode Tests (Task 3)
+
+```powershell
 python ..\evaluation\generate_qr_tests.py
 ```
 
-Outputs are saved automatically to `evaluation/results/`.
+Generates clean, small, blurred, low-contrast, rotated (`15°` and `90°`), multi-QR, and negative **no-QR** images (sampling real URLs from `dataset.csv` when populated), decodes them with `app.services.qr_decoder.decode_qr_image`, and saves `qr_decode_test_results.json` + `.md`.
+
+**Latest real run (2026-12-29, using real URLs from `evaluation/dataset.csv`):**
+- **Dataset:** `266` unique URLs (`119` benign, `147` malicious from OpenPhish Community Feed), domain-grouped split `tuning=134` / `test=132` (`domain overlap = 0`).
+- **Tuning set (baseline → tuned):** Recall `12.16%` → **`44.59%`**, Precision `90.00%` → **`97.06%`**, F1 `21.43%` → **`61.11%`**, Accuracy `50.75%` → **`68.66%`** (`TP=33, FP=1, FN=41, TN=59`).
+- **Final held-out `test` set (frozen rules, run once):** `TP=27, FP=0, FN=46, TN=59` | **Accuracy `65.15%`** | **Precision `100.00%`** | **Recall `36.99%`** | **F1-score `54.00%`**.
+- **QR decode suite:** **`12/12 (100.0%)`** — all 10 QR cases decoded on `original`, and both negative no-QR images (`blank`, `checkerboard`) were correctly rejected.

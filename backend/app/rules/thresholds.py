@@ -106,6 +106,38 @@ HIGH_ABUSE_TLDS = {
     "work",
     "support",
     "rest",
+    "online",
+    "cc",
+    "pw",
+    "homes",
+    "icu",
+    "sbs",
+    "cfd",
+    "buzz",
+    "monster",
+}
+
+# Shared/free static hosting & site-builder suffixes frequently abused for disposable phishing.
+# Medium-low weight (+20) so a clean legitimate site on these platforms stays 'Low' risk alone,
+# while combinations with HTTP, long paths, many hyphens, or phishing keywords elevate to 'Medium'.
+FREE_HOSTING_SUFFIXES = {
+    "pages.dev",
+    "workers.dev",
+    "web.app",
+    "firebaseapp.com",
+    "netlify.app",
+    "vercel.app",
+    "github.io",
+    "blogspot.com",
+    "weebly.com",
+    "godaddysites.com",
+    "amplifyapp.com",
+    "ondigitalocean.app",
+    "bolt.host",
+    "wixsite.com",
+    "000webhostapp.com",
+    "glitch.me",
+    "surge.sh",
 }
 
 

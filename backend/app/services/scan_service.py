@@ -117,9 +117,6 @@ def scan_manual_url(raw_url: str | None, user_id: int | None) -> dict:
             f"URL exceeds the maximum allowed length of {MAX_MANUAL_URL_LENGTH} characters.",
             400,
         )
-    if any(ch.isspace() for ch in cleaned):
-        raise ScanError("invalid_url", "Please enter a single URL without spaces.", 400)
-
     parsed = parse_qr_content(cleaned)
     if parsed.content_type != "url":
         raise ScanError(
@@ -127,6 +124,8 @@ def scan_manual_url(raw_url: str | None, user_id: int | None) -> dict:
             "That does not look like a web URL (example: https://example.com).",
             400,
         )
+    if any(ch.isspace() for ch in cleaned):
+        raise ScanError("invalid_url", "Please enter a single URL without spaces.", 400)
 
     analysis = run_static_analysis(parsed, check_verified_threats=True)
     ext_intel = check_external_intel(parsed.extracted_url)

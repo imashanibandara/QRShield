@@ -21,11 +21,13 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 
 def _normalize_database_url(raw_url: str | None) -> str | None:
-    """SQLAlchemy 2.x requires the 'postgresql://' scheme rather than 'postgres://'."""
+    """Use the explicit psycopg2 driver (matches psycopg2-binary in requirements.txt) on SQLAlchemy 2.1+."""
     if not raw_url:
         return None
     if raw_url.startswith("postgres://"):
-        return raw_url.replace("postgres://", "postgresql://", 1)
+        return raw_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    if raw_url.startswith("postgresql://"):
+        return raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return raw_url
 
 

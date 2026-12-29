@@ -34,3 +34,6 @@ evaluation/generated_qr/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Raw URL evaluation dataset
+/evaluation/dataset.csv

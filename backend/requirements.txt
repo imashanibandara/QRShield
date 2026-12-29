@@ -9,8 +9,6 @@ psycopg2-binary==2.9.10        # PostgreSQL adapter so SQLAlchemy connects to Su
 python-dotenv==1.0.1           # Loads SECRET_KEY and DATABASE_URL from .env
 opencv-python-headless==4.11.0.86  # OpenCV QR decoding without desktop GUI dependencies (includes numpy)
 
-# Testing (development only)
+# Testing & QR test image generation (development/evaluation only)
 pytest==8.3.4                  # Automated unit and API endpoint tests
-
-# Evaluation helper (Phase 7 only - not imported by the production web app)
-# qrcode[pil]==8.0             # Uncomment in Phase 7 to generate test QR images
+qrcode[pil]==8.0               # Generates synthetic QR test images for tests & evaluation

@@ -322,13 +322,16 @@ QRShield/
 │
 ├── docs/
 │   ├── api.md
+│   ├── api-compliance.md
 │   ├── comparison.md
 │   └── postman_collection.json
 │
 ├── evaluation/
+│   ├── collect_dataset.py
 │   ├── dataset.csv
 │   ├── evaluate.py
-│   └── generate_qr_tests.py
+│   ├── generate_qr_tests.py
+│   └── README.md
 │
 ├── frontend/
 │   ├── css/
@@ -443,13 +446,24 @@ The test suite covers areas including:
 - External intelligence service handling.
 - Report and administrative operations.
 
+### Latest Verified Results (2026-12-29)
+
+- **Backend tests (`python -m pytest -v`):** **`50 passed, 0 failed, 0 skipped`**
+- **Live Flask & Supabase check (`/api/health`):** **`200 OK` (`"database": "connected"`)**
+- **Evaluation dataset (`evaluation/dataset.csv`):** **`266` unique real URLs** (`119` benign official university/login/payment/docs URLs, `147` malicious from OpenPhish Community Feed — non-commercial academic use), **`tuning = 134`**, **`test = 132`**, **domain overlap = `0`**.
+- **Rule-engine evaluation (external APIs & `verified_threats` OFF; `Medium/High` = positive):**
+  - Tuning set (baseline → tuned with `URL-13` free-hosting heuristic & expanded novelty TLDs): Recall `12.16%` → `44.59%`, Precision `90.00%` → `97.06%`, F1 `21.43%` → `61.11%`, Accuracy `50.75%` → `68.66%`.
+  - **Final held-out `test` set (frozen rules, run once):** **`TP=27, FP=0, FN=46, TN=59`** — **Accuracy `65.15%`**, **Precision `100.00%`**, **Recall `36.99%`**, **F1-score `54.00%`**.
+- **QR decode test suite (`evaluation/generate_qr_tests.py`, real dataset URL source):** **`12/12 passed (100.0%)`** (clean URL, Wi-Fi, EMVCo/LANKAQR, plain text, small 140 px, Gaussian blur, low contrast, rotated 90° & 15°, multi-QR composite, blank & checkerboard negative no-QR images).
+
 ### Evaluation Framework
 
 The `evaluation/` directory includes:
 
-- `dataset.csv` – Evaluation dataset template.
-- `evaluate.py` – Evaluation metrics script.
-- `generate_qr_tests.py` – QR test image generation utility.
+- `collect_dataset.py` – Safe feed collector, deduplicator, and domain-grouped 50/50 splitter.
+- `dataset.csv` – Evaluation dataset template (`url,category,label,source,date_collected,split`).
+- `evaluate.py` – Evaluation metrics script (`TP`, `TN`, `FP`, `FN`, Accuracy, Precision, Recall, F1-score, wrong-predictions CSV, confusion matrix chart, and error summary).
+- `generate_qr_tests.py` – QR test image generation and decoding accuracy utility.
 
 The evaluation framework is designed to support systematic testing of QR decoding and threat detection performance.
 
@@ -460,6 +474,7 @@ The evaluation framework is designed to support systematic testing of QR decodin
 API documentation and testing resources are available in the `docs/` directory.
 
 - `docs/api.md` – API endpoint documentation.
+- `docs/api-compliance.md` – External API compliance audit, terms, rate limits, caching, and privacy rules.
 - `docs/postman_collection.json` – Postman API collection.
 - `docs/comparison.md` – Security solution comparison.
 
