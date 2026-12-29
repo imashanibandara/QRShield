@@ -1,6 +1,9 @@
 # 🛡️ QRShield
 ### QR Code & URL Threat Detection Platform
 
+**Live Demo:** https://qr-shield-theta.vercel.app/
+
+
 **Scan Smart. Detect Threats. Stay Protected.**
 
 QRShield is a web-based cybersecurity platform designed to identify potential threats hidden inside QR codes and suspicious URLs. It focuses on detecting QR-based phishing (Quishing), suspicious web links, and potentially fraudulent payment-related QR content through structured static analysis.
